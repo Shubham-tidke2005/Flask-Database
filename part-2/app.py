@@ -5,7 +5,7 @@ app = Flask(__name__)
 app.secret_key = 'your-secret-key-here'   # Required for flash messages
 
 # 🔥 Database
-DATABASE = 'students2a.db'
+DATABASE = 'shubhamdb2.db'
 
 
 # =============================================================================

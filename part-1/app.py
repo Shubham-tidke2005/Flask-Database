@@ -17,7 +17,7 @@ import sqlite3  # Built-in Python library for SQLite database
 
 app = Flask(__name__)
 
-DATABASE = 'students114.db'  # Database file name (will be created automatically)
+DATABASE = 'shubhamdb.db'  # Database file name (will be created automatically)
 
 
 # =============================================================================
@@ -67,7 +67,7 @@ def add_sample_student():
     conn = get_db_connection()
     conn.execute(
         'INSERT INTO students (name, email, course) VALUES (?, ?, ?)',
-        ('Ketan Patil', 'ketan@example.com', 'JAVA')  # ? are placeholders (safe from SQL injection)
+        ('Shubham Tidke', 'shub@example.com', 'js')  # ? are placeholders (safe from SQL injection)
     )
     conn.commit()  # Don't forget to commit!
     conn.close()

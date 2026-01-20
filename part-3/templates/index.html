@@ -2,19 +2,12 @@
 
 {% block content %}
 
-<!-- Flash messages -->
-{% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-        {% for category, message in messages %}
-            <div class="flash {{ category }}">{{ message }}</div>
-        {% endfor %}
-    {% endif %}
-{% endwith %}
-
-<!-- Add Student Button -->
-<a href="{{ url_for('add_student') }}" class="btn btn-add">+ Add New Student</a>
-
-<h3>Students List</h3>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; padding-top: 20px;">
+    <h2 style="color: white; margin: 0; text-transform: uppercase; letter-spacing: 2px;">
+        Student <span style="color: var(--neon-blue);">Registry</span>
+    </h2>
+    <a href="{{ url_for('add_student') }}" class="btn btn-add">+ Enroll Student</a>
+</div>
 
 {% if students %}
     <div class="table-container">
@@ -22,23 +15,27 @@
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Name</th>
-                    <th>Email</th>
-                    <th>Course</th>
-                    <th>Actions</th>
+                    <th>Full Name</th>
+                    <th>System Email</th>
+                    <th>Assigned Course</th>
+                    <th style="text-align: center;">Actions</th>
                 </tr>
             </thead>
             <tbody>
             {% for student in students %}
-                <tr>
-                    <td>{{ student.id }}</td>
-                    <td>{{ student.name }}</td>
-                    <td>{{ student.email }}</td>
-                    <td><span class="course-badge">{{ student.course.name }}</span></td>
+                <tr class="data-row">
+                    <td style="color: var(--neon-blue); font-weight: bold; font-family: monospace;">#{{ student.id }}</td>
+                    <td style="color: white; font-weight: 600;">{{ student.name }}</td>
+                    <td style="color: var(--text-dim);">{{ student.email }}</td>
                     <td>
-                        <a href="{{ url_for('edit_student', id=student.id) }}" class="btn btn-edit">Edit</a>
+                        <span class="course-badge">
+                            <span style="opacity: 0.6; margin-right: 5px;">⚡</span> {{ student.course.name }}
+                        </span>
+                    </td>
+                    <td style="text-align: center;">
+                        <a href="{{ url_for('edit_student', id=student.id) }}" class="btn btn-edit">Modify</a>
                         <a href="{{ url_for('delete_student', id=student.id) }}" class="btn btn-delete"
-                           onclick="return confirm('Delete this student?')">Delete</a>
+                           onclick="return confirm('Archive student record #{{ student.id }}?')">Remove</a>
                     </td>
                 </tr>
             {% endfor %}
@@ -46,113 +43,89 @@
         </table>
     </div>
 {% else %}
-    <p class="empty">No students yet. Add one!</p>
+    <div style="text-align: center; padding: 60px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(0,210,255,0.3); border-radius: 20px;">
+        <p style="color: var(--text-dim); font-style: italic;">The student database is currently empty.</p>
+        <a href="{{ url_for('add_student') }}" style="color: var(--neon-blue); text-decoration: none; font-weight: bold;">Initialize first entry →</a>
+    </div>
 {% endif %}
 
-<hr>
-<p><strong>Notice:</strong> We use <code>student.course.name</code> to access the related course - that's the power of ORM relationships!</p>
+<div style="margin-top: 40px; padding: 20px; background: rgba(0, 210, 255, 0.05); border-radius: 12px; border: 1px solid rgba(0, 210, 255, 0.1);">
+    <p style="margin: 0; font-size: 0.9rem; color: var(--text-dim);">
+        <strong style="color: var(--electric-cyan);">SYSTEM ARCHITECTURE:</strong> 
+        Utilizing <code>student.course.name</code> via SQLAlchemy ORM relationships for seamless data mapping.
+    </p>
+</div>
 
 <style>
-/* Flash messages */
-.flash {
-    padding: 12px 20px;
-    border-radius: 8px;
-    margin-bottom: 20px;
-    font-weight: 500;
-}
-.flash.success { background-color: #2ecc71; color: white; }
-.flash.error { background-color: #e74c3c; color: white; }
-.flash.warning { background-color: #f39c12; color: white; }
-
-/* Add button */
-.btn-add {
-    display: inline-block;
-    padding: 10px 20px;
-    background: #27ae60;
-    color: white;
-    border-radius: 8px;
-    text-decoration: none;
-    font-weight: 600;
-    margin-bottom: 20px;
-    transition: all 0.3s ease;
-}
-.btn-add:hover { background: #2ecc71; transform: scale(1.05); }
-
-/* Table container for scrolling */
+/* Table Container Scroller */
 .table-container {
     overflow-x: auto;
+    border-radius: 15px;
+    background: rgba(0, 0, 0, 0.2);
 }
 
-/* Table styling */
+/* Nexus Table Styling */
 table {
     width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 20px;
+    border-collapse: separate;
+    border-spacing: 0;
 }
-table th, table td {
-    padding: 12px 15px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-}
+
 table th {
-    background: #3498db;
-    color: white;
-    font-weight: 600;
-}
-table tr:hover {
-    background: #f2f6fc;
+    background: rgba(30, 58, 138, 0.4);
+    color: var(--neon-blue);
+    padding: 15px;
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    border-bottom: 2px solid rgba(0, 210, 255, 0.2);
 }
 
-/* Course badge */
+table td {
+    padding: 16px 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    font-size: 0.95rem;
+}
+
+.data-row {
+    transition: all 0.3s ease;
+}
+
+.data-row:hover {
+    background: rgba(0, 210, 255, 0.04);
+    transform: scale(1.002);
+}
+
+/* Dynamic Course Badge */
 .course-badge {
-    display: inline-block;
-    background: #e8f5e9;
-    color: #27ae60;
-    padding: 4px 8px;
+    display: inline-flex;
+    align-items: center;
+    background: rgba(0, 210, 255, 0.1);
+    color: var(--electric-cyan);
+    padding: 5px 12px;
     border-radius: 6px;
     font-weight: 600;
-    font-size: 13px;
+    font-size: 12px;
+    border: 1px solid rgba(0, 210, 255, 0.2);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
 }
 
-/* Action buttons */
-.btn-edit {
-    background: #3498db;
-    color: white;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    margin-right: 5px;
-    text-decoration: none;
-    transition: all 0.3s ease;
-}
-.btn-edit:hover { background: #5dade2; transform: scale(1.05); }
-
-.btn-delete {
-    background: #e74c3c;
-    color: white;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 13px;
-    text-decoration: none;
-    transition: all 0.3s ease;
-}
-.btn-delete:hover { background: #ec7063; transform: scale(1.05); }
-
-/* Empty state */
-.empty {
-    font-style: italic;
-    color: #555;
+/* Buttons are inherited from base.html, 
+   but adding specific tweaks for index table buttons here */
+.btn-edit, .btn-delete {
+    font-size: 0.7rem !important;
+    padding: 6px 12px !important;
 }
 
-/* Responsive tweaks */
-@media (max-width: 600px) {
-    table th, table td {
-        padding: 10px;
-    }
-    .btn-edit, .btn-delete {
-        padding: 5px 10px;
-        font-size: 12px;
-    }
+/* Animations */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.table-container {
+    animation: fadeInUp 0.6s ease-out;
 }
 </style>
 

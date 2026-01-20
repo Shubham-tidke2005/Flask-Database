@@ -1,44 +1,155 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Courses - Part 3</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 40px; background: #f0f4f8; }
-        h1 { color: #2c3e50; }
-        nav a { margin-right: 15px; color: #3498db; text-decoration: none; font-weight: bold; }
-        .course-card { background: white; padding: 20px; margin: 15px 0; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-        .student-count { background: #9b59b6; color: white; padding: 4px 12px; border-radius: 12px; font-size: 13px; }
-        .btn { padding: 8px 16px; background: #27ae60; color: white; text-decoration: none; border-radius: 4px; margin-right: 5px; font-size: 14px; }
-        .btn-edit { background: #2980b9; }
-        .btn-delete { background: #e74c3c; }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
 
-<h1>Courses</h1>
+{% block content %}
+<style>
+    /* ===== FORM CONTAINER DESIGN ===== */
+    .form-wrapper {
+        max-width: 600px;
+        margin: 40px auto;
+        padding: 40px;
+        background: rgba(15, 23, 42, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(0, 210, 255, 0.2);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+        animation: fadeInSlide 0.6s ease-out;
+    }
 
-<nav>
-    <a href="{{ url_for('index') }}">Students</a>
-    <a href="{{ url_for('courses') }}">Courses</a>
-    <a href="{{ url_for('add_course') }}" class="btn">+ Add New Course</a>
-</nav>
+    @keyframes fadeInSlide {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-{% if courses %}
-    {% for course in courses %}
-    <div class="course-card">
-        <h3>{{ course.name }}</h3>
-        <p>{{ course.description or 'No description' }}</p>
-        <span class="student-count">{{ course.students|length }} students enrolled</span>
-        <div style="margin-top: 10px;">
-            <a href="{{ url_for('edit_course', id=course.id) }}" class="btn btn-edit">Edit</a>
-            <a href="{{ url_for('delete_course', id=course.id) }}" class="btn btn-delete"
-               onclick="return confirm('Delete this course?')">Delete</a>
+    .form-wrapper h2 {
+        color: white;
+        text-align: center;
+        margin-bottom: 10px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
+
+    .form-subtitle {
+        color: var(--text-dim);
+        text-align: center;
+        font-size: 0.9rem;
+        margin-bottom: 35px;
+    }
+
+    /* ===== INPUT STYLING ===== */
+    .field-group {
+        margin-bottom: 25px;
+    }
+
+    .field-group label {
+        display: block;
+        color: var(--neon-blue);
+        font-size: 0.8rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-bottom: 10px;
+    }
+
+    .field-input {
+        width: 100%;
+        padding: 14px 18px;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .field-input:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+        background: rgba(0, 210, 255, 0.05);
+        box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+    }
+
+    textarea.field-input {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    /* ===== BUTTONS ===== */
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 40px;
+    }
+
+    .btn-submit {
+        flex: 2;
+        background: linear-gradient(135deg, var(--command-blue), var(--neon-blue));
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: 0.4s;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 210, 255, 0.4);
+        filter: brightness(1.1);
+    }
+
+    .btn-back {
+        flex: 1;
+        background: transparent;
+        color: var(--text-dim);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.9rem;
+        transition: 0.3s;
+    }
+
+    .btn-back:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
+        border-color: white;
+    }
+</style>
+
+<div class="form-wrapper">
+    <h2>Add New <span style="color: var(--neon-blue);">Course</span></h2>
+    <p class="form-subtitle">Register a new academic module in the Nexus database</p>
+
+    <form method="POST">
+        <div class="field-group">
+            <label for="name">Course Title</label>
+            <input type="text" 
+                   id="name" 
+                   name="name" 
+                   class="field-input" 
+                   placeholder="e.g., Quantum Computing III" 
+                   required>
         </div>
-    </div>
-    {% endfor %}
-{% else %}
-    <p>No courses yet. Add one!</p>
-{% endif %}
 
-</body>
-</html>
+        <div class="field-group">
+            <label for="description">Module Description</label>
+            <textarea id="description" 
+                      name="description" 
+                      class="field-input" 
+                      placeholder="Briefly outline the course objectives and syllabus..."></textarea>
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('courses') }}" class="btn-back">Cancel</a>
+            <button type="submit" class="btn-submit">Initialize Course</button>
+        </div>
+    </form>
+</div>
+
+{% endblock %}

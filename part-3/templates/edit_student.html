@@ -1,150 +1,181 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Student - Part 3</title>
-    <style>
-        /* Body styling */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: linear-gradient(135deg, #89f7fe, #66a6ff);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+{% extends "base.html" %}
 
-        /* Form container */
-        .form-container {
-            background: #fff;
-            padding: 40px 30px;
-            border-radius: 12px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
-            width: 400px;
-            max-width: 90%;
-            transition: transform 0.3s ease;
-        }
-        .form-container:hover {
-            transform: translateY(-5px);
-        }
+{% block content %}
+<style>
+    /* ===== EDIT FORM CONTAINER ===== */
+    .edit-portal {
+        max-width: 500px;
+        margin: 60px auto;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(25px);
+        padding: 40px;
+        border-radius: 24px;
+        border: 1px solid var(--neon-blue);
+        box-shadow: 0 0 40px rgba(0, 210, 255, 0.15);
+        animation: slideIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
 
-        /* Heading */
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-            color: #3498db;
-            font-size: 28px;
-        }
+    @keyframes slideIn {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-        /* Info box */
-        .info {
-            background: #eaf4fc;
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            color: #2980b9;
-            font-weight: 500;
-        }
+    .edit-portal h2 {
+        text-align: center;
+        color: white;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
 
-        /* Labels */
-        label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #333;
-        }
+    /* System Status Info Box */
+    .nexus-status-box {
+        background: rgba(0, 210, 255, 0.1);
+        color: var(--electric-cyan);
+        padding: 15px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        text-align: center;
+        border: 1px solid rgba(0, 210, 255, 0.2);
+        font-size: 0.85rem;
+    }
 
-        /* Inputs and select */
-        input, select {
-            width: 100%;
-            padding: 12px 15px;
-            margin-bottom: 20px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 14px;
-            box-sizing: border-box;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-        input:focus, select:focus {
-            border-color: #3498db;
-            box-shadow: 0 0 8px rgba(52, 152, 219, 0.3);
-            outline: none;
-        }
+    /* ===== FORM FIELD STYLING ===== */
+    .field-group {
+        margin-bottom: 25px;
+    }
 
-        /* Buttons */
-        .btn {
-            padding: 12px 25px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            display: inline-block;
-            font-size: 14px;
-        }
-        .btn-submit {
-            background: #3498db;
-            color: white;
-        }
-        .btn-submit:hover {
-            background: #5dade2;
-            transform: scale(1.05);
-        }
-        .btn-cancel {
-            background: #e0e0e0;
-            color: #555;
-            margin-left: 10px;
-        }
-        .btn-cancel:hover {
-            background: #d5d5d5;
-        }
+    .field-group label {
+        display: block;
+        color: var(--neon-blue);
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 8px;
+    }
 
-        /* Responsive tweaks */
-        @media (max-width: 480px) {
-            .form-container {
-                padding: 30px 20px;
-            }
-            h1 {
-                font-size: 24px;
-            }
-            .btn {
-                width: 100%;
-                margin-bottom: 10px;
-            }
-            .btn-cancel {
-                margin-left: 0;
-            }
-        }
-    </style>
-</head>
-<body>
-    <div class="form-container">
-        <h1>Edit Student</h1>
+    .nexus-input {
+        width: 100%;
+        padding: 14px 18px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 1rem;
+        transition: 0.3s ease;
+        box-sizing: border-box;
+    }
 
-        <form method="POST">
-            <div class="info">Editing: {{ student.name }} (ID: {{ student.id }})</div>
+    .nexus-input:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+        background: rgba(0, 210, 255, 0.05);
+        box-shadow: 0 0 15px rgba(0, 210, 255, 0.2);
+    }
 
-            <label for="name">Name:</label>
-            <input type="text" id="name" name="name" value="{{ student.name }}" required placeholder="Enter student name">
+    /* Custom Dropdown styling */
+    select.nexus-input {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300d2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        background-size: 18px;
+    }
 
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" value="{{ student.email }}" required placeholder="Enter student email">
+    select.nexus-input option {
+        background: #0f172a;
+        color: white;
+    }
 
-            <label for="course_id">Course:</label>
-            <select id="course_id" name="course_id" required>
+    /* ===== ACTION AREA ===== */
+    .action-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 35px;
+    }
+
+    .btn-update {
+        flex: 2;
+        background: linear-gradient(135deg, var(--command-blue), var(--neon-blue));
+        color: white;
+        padding: 16px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .btn-update:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 210, 255, 0.3);
+        filter: brightness(1.1);
+    }
+
+    .btn-nexus-cancel {
+        flex: 1;
+        background: transparent;
+        color: var(--text-dim);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 16px;
+        border-radius: 12px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.85rem;
+        transition: 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-nexus-cancel:hover {
+        background: rgba(248, 113, 113, 0.1);
+        color: #f87171;
+        border-color: #f87171;
+    }
+</style>
+
+<div class="edit-portal">
+    <h2>Edit Student <span style="color: var(--neon-blue);">Record</span></h2>
+    
+    <div class="nexus-status-box">
+        <span style="opacity: 0.6;">IDENTIFIED USER:</span> <strong>{{ student.name }}</strong><br>
+        <span style="font-size: 0.7rem; opacity: 0.5;">UID: {{ student.id }} // DATABASE_SYNC_ENABLED</span>
+    </div>
+
+    <form method="POST">
+        <div class="field-group">
+            <label for="name">Legal Name</label>
+            <input type="text" id="name" name="name" class="nexus-input" 
+                   value="{{ student.name }}" required placeholder="Enter student name">
+        </div>
+
+        <div class="field-group">
+            <label for="email">System Email Address</label>
+            <input type="email" id="email" name="email" class="nexus-input" 
+                   value="{{ student.email }}" required placeholder="Enter student email">
+        </div>
+
+        <div class="field-group">
+            <label for="course_id">Academic Program Assignment</label>
+            <select id="course_id" name="course_id" class="nexus-input" required>
                 {% for course in courses %}
                     <option value="{{ course.id }}" {% if course.id == student.course_id %}selected{% endif %}>
                         {{ course.name }}
                     </option>
                 {% endfor %}
             </select>
+        </div>
 
-            <button type="submit" class="btn btn-submit">Update Student</button>
-            <a href="{{ url_for('index') }}" class="btn btn-cancel">Cancel</a>
-        </form>
-    </div>
-</body>
-</html>
+        <div class="action-group">
+            <a href="{{ url_for('index') }}" class="btn-nexus-cancel">Discard</a>
+            <button type="submit" class="btn-update">Commit Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

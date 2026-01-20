@@ -1,147 +1,177 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Add Teacher</title>
-    <style>
-        /* Background & font */
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 0;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background: linear-gradient(135deg, #667eea, #764ba2);
-        }
+{% extends "base.html" %}
 
-        /* Container */
-        .container {
-            background: #fff;
-            padding: 40px 30px;
-            border-radius: 16px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
-            max-width: 450px;
-            width: 100%;
-            text-align: center;
-            animation: fadeIn 1s ease-in-out;
-        }
+{% block content %}
+<style>
+    /* ===== TEACHER FORM CONTAINER ===== */
+    .form-portal {
+        max-width: 500px;
+        margin: 60px auto;
+        background: rgba(15, 23, 42, 0.85);
+        backdrop-filter: blur(20px);
+        padding: 40px;
+        border-radius: 24px;
+        border: 1px solid rgba(0, 210, 255, 0.2);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+        animation: slideUpFade 0.6s ease-out;
+    }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(-20px);}
-            to { opacity: 1; transform: translateY(0);}
-        }
+    @keyframes slideUpFade {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
 
-        /* Heading */
-        h1 {
-            color: #764ba2;
-            margin-bottom: 20px;
-        }
+    .form-portal h2 {
+        text-align: center;
+        color: white;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+    }
 
-        /* Info box */
-        .info {
-            background: #f3e9ff;
-            color: #764ba2;
-            padding: 12px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            font-size: 14px;
-        }
+    /* Info Alert Box */
+    .nexus-info {
+        background: rgba(0, 210, 255, 0.1);
+        color: var(--electric-cyan);
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+        font-size: 0.85rem;
+        text-align: center;
+        border: 1px solid rgba(0, 210, 255, 0.2);
+    }
 
-        /* Labels & inputs */
-        label {
-            display: block;
-            font-weight: bold;
-            margin-bottom: 6px;
-            text-align: left;
-            color: #555;
-        }
+    /* ===== INPUT FIELDS ===== */
+    .input-wrap {
+        margin-bottom: 25px;
+    }
 
-        input, select {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-            border: 1px solid #ccc;
-            font-size: 14px;
-            box-sizing: border-box;
-            transition: 0.3s;
-        }
+    .input-wrap label {
+        display: block;
+        color: var(--neon-blue);
+        font-size: 0.75rem;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        margin-bottom: 8px;
+    }
 
-        input:focus, select:focus {
-            border-color: #764ba2;
-            box-shadow: 0 0 6px rgba(118,75,162,0.4);
-            outline: none;
-        }
+    .nexus-input {
+        width: 100%;
+        padding: 14px 18px;
+        background: rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        color: white;
+        font-size: 0.95rem;
+        transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-sizing: border-box;
+    }
 
-        /* Buttons */
-        .btn-group {
-            display: flex;
-            gap: 12px;
-        }
+    .nexus-input:focus {
+        outline: none;
+        border-color: var(--neon-blue);
+        background: rgba(0, 210, 255, 0.05);
+        box-shadow: 0 0 15px rgba(0, 212, 255, 0.2);
+    }
 
-        button, .btn-cancel {
-            flex: 1;
-            padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: 0.3s;
-        }
+    /* Custom Dropdown styling */
+    select.nexus-input {
+        cursor: pointer;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2300d2ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 15px center;
+        background-size: 18px;
+    }
 
-        .btn-submit {
-            background: linear-gradient(135deg, #764ba2, #667eea);
-            color: #fff;
-        }
+    select.nexus-input option {
+        background: #0f172a;
+        color: white;
+    }
 
-        .btn-submit:hover {
-            opacity: 0.9;
-        }
+    /* ===== BUTTON GROUP ===== */
+    .button-row {
+        display: flex;
+        gap: 15px;
+        margin-top: 35px;
+    }
 
-        .btn-cancel {
-            background: #eee;
-            color: #555;
-            text-decoration: none;
-            display: inline-block;
-            line-height: 38px;
-        }
+    .btn-nexus-submit {
+        flex: 2;
+        background: linear-gradient(135deg, var(--command-blue), var(--neon-blue));
+        color: white;
+        padding: 15px;
+        border: none;
+        border-radius: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
 
-        .btn-cancel:hover {
-            background: #ddd;
-        }
-    </style>
-</head>
-<body>
+    .btn-nexus-submit:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(0, 210, 255, 0.4);
+        filter: brightness(1.1);
+    }
 
-<div class="container">
-    <h1>👨‍🏫 Add New Teacher</h1>
+    .btn-nexus-back {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-dim);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 12px;
+        text-decoration: none;
+        text-align: center;
+        font-weight: bold;
+        font-size: 0.85rem;
+        transition: 0.3s;
+        line-height: 1.2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
-    <div class="info">
-        Enter teacher details. Make sure to select the correct course.
+    .btn-nexus-back:hover {
+        background: rgba(248, 113, 113, 0.1);
+        color: #f87171;
+        border-color: #f87171;
+    }
+</style>
+
+<div class="form-portal">
+    <h2>Faculty <span style="color: var(--neon-blue);">Onboarding</span></h2>
+    <div class="nexus-info">
+        Assign a new educator to the academic network.
     </div>
 
     <form method="POST">
-        <label for="name">Teacher Name</label>
-        <input type="text" id="name" name="name" placeholder="John Smith" required>
+        <div class="input-wrap">
+            <label for="name">Full Professional Name</label>
+            <input type="text" id="name" name="name" class="nexus-input" placeholder="e.g. Dr. Sarah Connor" required>
+        </div>
 
-        <label for="email">Email</label>
-        <input type="email" id="email" name="email" placeholder="john@gmail.com" required>
+        <div class="input-wrap">
+            <label for="email">Communication Email</label>
+            <input type="email" id="email" name="email" class="nexus-input" placeholder="s.connor@nexus.edu" required>
+        </div>
 
-        <label for="course_id">Course</label>
-        <select id="course_id" name="course_id" required>
-            <option value="">-- Select Course --</option>
-            {% for course in courses %}
-                <option value="{{ course.id }}">{{ course.name }}</option>
-            {% endfor %}
-        </select>
+        <div class="input-wrap">
+            <label for="course_id">Assigned Department/Course</label>
+            <select id="course_id" name="course_id" class="nexus-input" required>
+                <option value="" disabled selected>-- Select Assignment --</option>
+                {% for course in courses %}
+                    <option value="{{ course.id }}">{{ course.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
-        <div class="btn-group">
-            <button type="submit" class="btn-submit">➕ Add Teacher</button>
-            <a href="{{ url_for('teachers') }}" class="btn-cancel">Cancel</a>
+        <div class="button-row">
+            <a href="{{ url_for('teachers') }}" class="btn-nexus-back">Cancel</a>
+            <button type="submit" class="btn-nexus-submit">➕ Initialize Teacher</button>
         </div>
     </form>
 </div>
-
-</body>
-</html>
+{% endblock %}
